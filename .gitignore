@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# PyInstaller build outputs
+build/
+dist/
+
+# Installer setup output
+FluxDown_Setup.exe
+
+# Local data & settings (personal to your machine)
+fluxdown_settings.json
+download_history.json
+.flux_vcs/
+error.log
+*.log
+
+# Media downloads (avoid committing downloaded videos/audio)
+*.mp4
+*.mp3
+*.jpg
+*.jpeg
+*.png
+*.srt
+*.vtt
+
+# IDEs & System files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# Web app temp downloads
+web/downloads/
+
+# Large binaries (to prevent exceeding GitHub's 100MB limit)
+ffmpeg.exe
+ffprobe.exe
+FluxDown.exe

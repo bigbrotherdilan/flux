@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d0f1a">
+    <meta name="description" content="FluxDown — Universal Video Downloader. Download from YouTube, TikTok, Instagram, Twitter, and 1800+ sites.">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/icon-192.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+    <title>FluxDown — Universal Video Downloader</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- AdSense placeholder -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXX" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <span class="logo">⬇</span>
+            <div>
+                <h1>FluxDown</h1>
+                <div class="subtitle">Universal Video Downloader</div>
+            </div>
+        </header>
+
+        <!-- Top Ad -->
+        <div class="ad-slot leaderboard" id="adTop">
+            <!-- Ad Unit: Leaderboard 728x90 -->
+            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXX" data-ad-slot="XXXXXXXXX" data-ad-format="horizontal"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="download">⬇ Download</button>
+            <button class="tab" data-tab="history">📁 History</button>
+            <button class="tab" data-tab="premium">⭐ Premium</button>
+        </div>
+
+        <!-- Tab: Download -->
+        <div class="tab-content active" id="download">
+            <div class="card url-area">
+                <label>🔗 Paste a Video URL</label>
+                <div class="url-row">
+                    <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=..." autofocus>
+                    <button class="btn btn-primary" id="fetchBtn">🔍 Fetch</button>
+                </div>
+                <div class="platform-badge" id="platformBadge">🔗 Paste a URL above</div>
+            </div>
+
+            <div class="card video-info" id="videoInfo">
+                <div class="video-card">
+                    <div class="thumb">
+                        <img id="thumbImg" alt="Thumbnail">
+                    </div>
+                    <div class="details">
+                        <h2 id="videoTitle">Video Title</h2>
+                        <div class="meta" id="videoMeta">🌐 Site  •  🎬 Channel</div>
+                        <div class="format-group">
+                            <label>Choose Quality:</label>
+                            <select id="formatSelect"></select>
+                        </div>
+                        <button class="btn btn-success" id="downloadBtn" style="margin-top:12px;width:100%">⬇ Download</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card progress-area" id="progressArea">
+                <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+                <div class="progress-stats">
+                    <span class="pct" id="progressPct">0%</span>
+                    <span id="progressSpeed"></span>
+                    <span id="progressEta"></span>
+                </div>
+                <div class="progress-status" id="progressStatus">Starting...</div>
+            </div>
+
+            <div class="card" id="downloadsCard" style="display:none">
+                <label style="font-weight:600;font-size:13px;margin-bottom:8px;display:block">📦 Downloads</label>
+                <div class="downloads-list" id="downloadsList"></div>
+            </div>
+        </div>
+
+        <!-- Tab: History -->
+        <div class="tab-content" id="history">
+            <div class="card">
+                <label style="font-weight:600;font-size:14px;margin-bottom:12px;display:block">📁 Recent Downloads</label>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Premium -->
+        <div class="tab-content" id="premium">
+            <div class="card" style="text-align:center">
+                <h2 style="font-size:20px;margin-bottom:4px">⭐ Go Premium</h2>
+                <p style="font-size:13px;color:var(--text-secondary)">Unlock unlimited downloads, faster speeds, and ad-free experience</p>
+            </div>
+            <div class="plans" id="plansContainer"></div>
+
+            <!-- Sidebar Ad -->
+            <div class="ad-slot sidebar" id="adSidebar">
+                <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXX" data-ad-slot="XXXXXXXXX" data-ad-format="rectangle"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+        </div>
+
+        <!-- Bottom Ad -->
+        <div class="ad-slot leaderboard" id="adBottom">
+            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXX" data-ad-slot="XXXXXXXXX" data-ad-format="horizontal"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        ⬇ FluxDown &mdash; Universal Video Downloader &bull; &copy; 2026
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
