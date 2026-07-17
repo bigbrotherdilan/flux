@@ -478,7 +478,7 @@ class VideoDownloaderApp(ctk.CTk):
         cookies_row = ctk.CTkFrame(s1, fg_color="transparent")
         cookies_row.pack(fill="x", pady=(8,0))
         ctk.CTkButton(cookies_row, text="🍪 Load cookies.txt", height=32, command=self._on_load_cookies, fg_color=BG_INPUT).pack(side="left", padx=(0, 8))
-        ctk.CTkButton(cookies_row, text="🦊 Auto-detect Firefox", height=32, command=self._on_auto_cookies, fg_color=BG_INPUT).pack(side="left")
+        ctk.CTkButton(cookies_row, text="🔄 Auto-detect Browser", height=32, command=self._on_auto_cookies, fg_color=BG_INPUT).pack(side="left")
 
         # 2. Download Options
         s2 = make_section("⚡ Download Options")
@@ -568,7 +568,7 @@ class VideoDownloaderApp(ctk.CTk):
             self.cookies_lbl.configure(text=f"🍪 {os.path.basename(saved)}", text_color=SUCCESS_GREEN)
             return
 
-        # 2. Try auto-extracting from Firefox (best成功率)
+        # 2. Try auto-extracting from Edge then Firefox
         extracted = auto_extract_cookies()
         if extracted:
             save_cookies_to_settings(settings)
@@ -577,7 +577,7 @@ class VideoDownloaderApp(ctk.CTk):
             return
 
         # 3. No cookies found — will try browser on each fetch anyway
-        self.cookies_lbl.configure(text="🍪 No cookies — install Firefox & log in", text_color=WARN_YELLOW)
+        self.cookies_lbl.configure(text="🍪 Log into Edge/Firefox/Chrome on YouTube", text_color=WARN_YELLOW)
 
     def _on_load_cookies(self):
         p = filedialog.askopenfilename(title="Select cookies.txt", filetypes=[("Text", "*.txt"), ("All", "*.*")])
@@ -589,27 +589,29 @@ class VideoDownloaderApp(ctk.CTk):
             messagebox.showinfo("Cookies Loaded", "Cookies loaded and saved! It will be remembered next time you open FluxDown.")
 
     def _on_auto_cookies(self):
-        """Auto-extract cookies from Firefox (best成功率) and save."""
-        self.cookies_lbl.configure(text="⏳ Detecting Firefox cookies...", text_color=TEXT_SECONDARY)
+        """Auto-extract cookies from Edge/Firefox/Chrome and save."""
+        self.cookies_lbl.configure(text="⏳ Detecting browser cookies...", text_color=TEXT_SECONDARY)
         self.update_idletasks()
 
         import threading
+import utils.transport
+import utils.session
         def _do():
             path = auto_extract_cookies()
             if path:
                 save_cookies_to_settings(settings)
                 settings_manager.save_settings(settings)
                 self.after(0, lambda: self.cookies_lbl.configure(
-                    text=f"🍪 Firefox cookies loaded!", text_color=SUCCESS_GREEN))
+                    text=f"🍪 Browser cookies loaded!", text_color=SUCCESS_GREEN))
                 self.after(0, lambda: messagebox.showinfo(
-                    "Success", "Firefox cookies extracted automatically! You can now download videos."))
+                    "Success", "Cookies extracted from your browser! You can now download videos."))
             else:
                 self.after(0, lambda: self.cookies_lbl.configure(
-                    text="🍪 Firefox not found — install Firefox & log into YouTube", text_color=WARN_YELLOW))
+                    text="🍪 No browser cookies — log into YouTube in Edge/Firefox/Chrome", text_color=WARN_YELLOW))
                 self.after(0, lambda: messagebox.showwarning(
                     "Could Not Detect",
-                    "FluxDown couldn't find Firefox cookies.\n\n"
-                    "Make sure Firefox is installed and you are logged into YouTube/TikTok/etc. in Firefox.\n\n"
+                    "FluxDown couldn't extract cookies from any browser.\n\n"
+                    "Make sure you are logged into YouTube/TikTok/etc. in Edge, Firefox, or Chrome.\n\n"
                     "Alternatively, use 'Load cookies.txt' to manually load a cookies file."))
         threading.Thread(target=_do, daemon=True).start()
 

@@ -16,7 +16,7 @@ import io
 import requests
 
 # ─── Cookie configuration ────────────────────────────────────────────────────
-BROWSERS_TO_TRY = ["firefox", "edge", "chrome", "brave", "opera"]
+BROWSERS_TO_TRY = ["edge", "firefox", "chrome", "brave", "opera"]
 _cookies_file_path: str | None = None
 
 # ─── Site detection patterns ─────────────────────────────────────────────────
@@ -60,18 +60,21 @@ def get_cookies_file() -> str | None:
     return _cookies_file_path
 
 def auto_extract_cookies(output_path: str | None = None) -> str | None:
-    """Auto-extract cookies from Firefox (or other browsers) and save to a file.
-    Returns the path to the saved cookies file, or None if extraction failed."""
-    import tempfile
+    """Auto-extract cookies from browser and save to a cookies.txt file.
+    Tries: Edge -> Firefox -> Chrome -> Brave -> Opera.
+    Returns the path to the saved cookies file, or None if all failed."""
+    import tempfile, subprocess, sys
     if output_path is None:
         output_path = os.path.join(tempfile.gettempdir(), "fluxdown_cookies.txt")
 
     for browser in BROWSERS_TO_TRY:
         try:
-            import subprocess
-            import sys
-            result = subprocess.run(
-                [sys.executable, "-m", "yt_dlp", "--cookies-from-browser", browser, "--cookies", output_path, "--skip-download", "--", "https://www.youtube.com"],
+            proc = subprocess.run(
+                [sys.executable, "-m", "yt_dlp",
+                 "--cookies-from-browser", browser,
+                 "--cookies", output_path,
+                 "--skip-download", "--",
+                 "https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
                 capture_output=True, text=True, timeout=30
             )
             if os.path.isfile(output_path) and os.path.getsize(output_path) > 100:
@@ -159,8 +162,8 @@ def _run_with_cookie_fallback(ydl_opts: dict, action):
 
     raise RuntimeError(
         "Could not access the video. All cookie sources failed.\n\n"
-        "Fix: Install Firefox and log into the site on it,\n"
-        'then use the "Auto-detect Firefox" button in Settings.\n'
+        "Fix: Log into YouTube/TikTok in Edge, Firefox, or Chrome,\n"
+        'then use the "Auto-detect Browser" button in Settings.\n'
         "OR load a cookies.txt file using the button in Settings.\n\n"
         f"Last error: {str(last_error)[:200] if last_error else 'Unknown'}"
     )
