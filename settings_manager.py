@@ -17,6 +17,7 @@ DEFAULTS = {
     "max_concurrent": 3,
     "theme": "dark",            # "dark", "light", "midnight", "forest", "sunset"
     "accent_color": "#6c5ce7",
+    "cookies_file": "",         # path to cookies.txt (persisted across restarts)
 }
 
 

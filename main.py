@@ -10,7 +10,9 @@ from PIL import Image
 
 from downloader import (
     fetch_video_info, download_video, download_thumbnail, format_bytes,
-    format_speed, format_eta, set_cookies_file, SITE_PATTERNS
+    format_speed, format_eta, set_cookies_file, get_cookies_file,
+    auto_extract_cookies, load_cookies_from_settings,
+    save_cookies_to_settings, SITE_PATTERNS
 )
 import settings_manager
 import history
@@ -302,6 +304,9 @@ class VideoDownloaderApp(ctk.CTk):
         # Load active settings
         self.s_download_path = settings.get("download_path")
         
+        # ── Initialize cookies ─────────────────────────────────────────
+        self._init_cookies()
+        
         self._build_ui()
         self._update_history_tab()
         
@@ -470,7 +475,10 @@ class VideoDownloaderApp(ctk.CTk):
         self.lbl_dest.pack(side="left", fill="x", expand=True, anchor="w")
         ctk.CTkButton(b_dest, text="Browse", width=80, height=28, command=self._browse_dest, fg_color=BG_INPUT).pack(side="right")
         
-        ctk.CTkButton(s1, text="🍪 Load cookies.txt", height=32, command=self._on_load_cookies, fg_color=BG_INPUT).pack(anchor="w", pady=(8,0))
+        cookies_row = ctk.CTkFrame(s1, fg_color="transparent")
+        cookies_row.pack(fill="x", pady=(8,0))
+        ctk.CTkButton(cookies_row, text="🍪 Load cookies.txt", height=32, command=self._on_load_cookies, fg_color=BG_INPUT).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(cookies_row, text="🦊 Auto-detect Firefox", height=32, command=self._on_auto_cookies, fg_color=BG_INPUT).pack(side="left")
 
         # 2. Download Options
         s2 = make_section("⚡ Download Options")
@@ -552,12 +560,58 @@ class VideoDownloaderApp(ctk.CTk):
         settings_manager.save_settings(settings)
 
     # ─── Event Handlers ──────────────────────────────────────────────────────
+    def _init_cookies(self):
+        """Initialize cookies: load saved file, or auto-extract from browser."""
+        # 1. Try loading saved cookies path from settings
+        saved = load_cookies_from_settings(settings)
+        if saved:
+            self.cookies_lbl.configure(text=f"🍪 {os.path.basename(saved)}", text_color=SUCCESS_GREEN)
+            return
+
+        # 2. Try auto-extracting from Firefox (best成功率)
+        extracted = auto_extract_cookies()
+        if extracted:
+            save_cookies_to_settings(settings)
+            settings_manager.save_settings(settings)
+            self.cookies_lbl.configure(text=f"🍪 {os.path.basename(extracted)}", text_color=SUCCESS_GREEN)
+            return
+
+        # 3. No cookies found — will try browser on each fetch anyway
+        self.cookies_lbl.configure(text="🍪 No cookies — install Firefox & log in", text_color=WARN_YELLOW)
+
     def _on_load_cookies(self):
         p = filedialog.askopenfilename(title="Select cookies.txt", filetypes=[("Text", "*.txt"), ("All", "*.*")])
         if p:
             set_cookies_file(p)
+            save_cookies_to_settings(settings)
+            settings_manager.save_settings(settings)
             self.cookies_lbl.configure(text=f"🍪 {os.path.basename(p)}", text_color=SUCCESS_GREEN)
-            messagebox.showinfo("Cookies Loaded", "Cookies loaded successfully! Try fetching again.")
+            messagebox.showinfo("Cookies Loaded", "Cookies loaded and saved! It will be remembered next time you open FluxDown.")
+
+    def _on_auto_cookies(self):
+        """Auto-extract cookies from Firefox (best成功率) and save."""
+        self.cookies_lbl.configure(text="⏳ Detecting Firefox cookies...", text_color=TEXT_SECONDARY)
+        self.update_idletasks()
+
+        import threading
+        def _do():
+            path = auto_extract_cookies()
+            if path:
+                save_cookies_to_settings(settings)
+                settings_manager.save_settings(settings)
+                self.after(0, lambda: self.cookies_lbl.configure(
+                    text=f"🍪 Firefox cookies loaded!", text_color=SUCCESS_GREEN))
+                self.after(0, lambda: messagebox.showinfo(
+                    "Success", "Firefox cookies extracted automatically! You can now download videos."))
+            else:
+                self.after(0, lambda: self.cookies_lbl.configure(
+                    text="🍪 Firefox not found — install Firefox & log into YouTube", text_color=WARN_YELLOW))
+                self.after(0, lambda: messagebox.showwarning(
+                    "Could Not Detect",
+                    "FluxDown couldn't find Firefox cookies.\n\n"
+                    "Make sure Firefox is installed and you are logged into YouTube/TikTok/etc. in Firefox.\n\n"
+                    "Alternatively, use 'Load cookies.txt' to manually load a cookies file."))
+        threading.Thread(target=_do, daemon=True).start()
 
     def _on_fetch(self):
         text = self.url_box.get("0.0", "end").strip()

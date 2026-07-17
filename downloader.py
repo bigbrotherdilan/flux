@@ -59,6 +59,42 @@ def set_cookies_file(path: str | None):
 def get_cookies_file() -> str | None:
     return _cookies_file_path
 
+def auto_extract_cookies(output_path: str | None = None) -> str | None:
+    """Auto-extract cookies from Firefox (or other browsers) and save to a file.
+    Returns the path to the saved cookies file, or None if extraction failed."""
+    import tempfile
+    if output_path is None:
+        output_path = os.path.join(tempfile.gettempdir(), "fluxdown_cookies.txt")
+
+    for browser in BROWSERS_TO_TRY:
+        try:
+            import subprocess
+            import sys
+            result = subprocess.run(
+                [sys.executable, "-m", "yt_dlp", "--cookies-from-browser", browser, "--cookies", output_path, "--skip-download", "--", "https://www.youtube.com"],
+                capture_output=True, text=True, timeout=30
+            )
+            if os.path.isfile(output_path) and os.path.getsize(output_path) > 100:
+                _cookies_file_path = output_path
+                return output_path
+        except Exception:
+            continue
+    return None
+
+def load_cookies_from_settings(settings: dict):
+    """Load the saved cookies file path from settings and validate it."""
+    path = settings.get("cookies_file", "")
+    if path and os.path.isfile(path):
+        set_cookies_file(path)
+        return path
+    return None
+
+def save_cookies_to_settings(settings: dict) -> str | None:
+    """Save the current cookies file path into a settings dict."""
+    if _cookies_file_path:
+        settings["cookies_file"] = _cookies_file_path
+    return _cookies_file_path
+
 
 def detect_site(url: str) -> str:
     """Detect which site a URL belongs to. Returns site name or 'Other'."""
@@ -124,7 +160,8 @@ def _run_with_cookie_fallback(ydl_opts: dict, action):
     raise RuntimeError(
         "Could not access the video. All cookie sources failed.\n\n"
         "Fix: Install Firefox and log into the site on it,\n"
-        "OR load a cookies.txt file using the button in the app.\n\n"
+        'then use the "Auto-detect Firefox" button in Settings.\n'
+        "OR load a cookies.txt file using the button in Settings.\n\n"
         f"Last error: {str(last_error)[:200] if last_error else 'Unknown'}"
     )
 
